@@ -65,6 +65,21 @@ Cuando el ruido empieza justo después de activar GoldHEN, revisá primero que n
 
 Los cambios de umbral pueden hacer que el ventilador permanezca más tiempo acelerado o permitir temperaturas excesivas. No uses un valor alto para ocultar el ruido: revisá primero el patrón, los perfiles duplicados, las rejillas y el estado físico del sistema de refrigeración. Referencia: https://consolemods.org/wiki/PS4:Fan_Threshold
 
+## Prueba real del sensor y del dispositivo del ventilador
+
+El repositorio incorpora `diagnostics/fan-health/main.c`, un payload **de solo lectura** que se compila como artefacto `h4sensi_fan_health.elf`. Debe ejecutarse por separado **después de activar GoldHEN** desde un cargador ELF compatible.
+
+La prueba:
+- llama a `sceKernelGetCpuTemperature` tres veces y muestra las lecturas del sensor CPU/APU;
+- abre `/dev/icc_fan` en modo de solo lectura para comprobar que el dispositivo del ventilador responde al acceso;
+- lee, si existe, `/data/fan_control/fan_control.ini` sin modificarlo.
+
+No mide RPM, no demuestra que las aspas giren correctamente, no certifica calibración del sensor y no repara un sensor físico averiado. Tampoco cambia umbrales, duty/PWM ni parámetros térmicos. Si la lectura falla, queda como **no verificada**; no se fuerza ningún ajuste.
+
+La acción [Build fan-health diagnostic](https://github.com/H4SENSI/GOLD-HEN_H4SENSI/actions/workflows/build-fan-health.yml) compila el ELF y lo publica como artefacto `h4sensi-fan-health` durante 30 días. Descargá el ZIP de la última ejecución correcta, extraé el ELF y ejecutalo desde un cargador de payloads después de GoldHEN.
+
+**Compatibilidad:** el SDK público contiene stubs para la función de temperatura y sus notas incluyen firmware 13.52, pero el propio SDK todavía marca esa versión como no confirmada. Una compilación correcta no certifica funcionamiento en hardware 13.52; el primer resultado de la consola deberá tratarse como una prueba controlada, no como una garantía.
+
 ## Caché sin conexión
 
 Para preparar la caché, abrí `cache.html` con conexión y esperá a que finalice la lista de archivos. Si la página informa archivos pendientes, no des por preparada la copia offline: repetí el proceso con conexión y revisá que el launcher termine la comprobación antes de usarlo sin red.
