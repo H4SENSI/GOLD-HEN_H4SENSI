@@ -13,8 +13,8 @@ h1{font-size:clamp(34px,8vw,70px);line-height:.9;font-weight:400;letter-spacing:
 .panel{margin-top:22px;border:1px solid var(--line);background:#060c10}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line)}.cell{padding:14px;background:#071015}.label{display:block;color:var(--dim);font-size:10px;letter-spacing:.13em;margin-bottom:6px}.v{font-size:13px;font-weight:700}.ok{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}
 .term{min-height:165px;padding:15px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:#8ca198;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow:auto}
 .fw-notice{margin:14px 15px 0;padding:13px 14px;border:1px solid var(--red);background:#18090c;color:#ffb8c0;font:12px/1.6 "Courier New",monospace}.fw-notice strong{display:block;color:#ff6675;margin-bottom:5px;letter-spacing:.08em}
-.controls{display:grid;grid-template-columns:1fr auto;gap:10px;padding:15px}select,.btn{border:1px solid var(--line);background:#0a1218;color:var(--text);padding:13px 12px;font:700 12px "Courier New",monospace}.btn{cursor:pointer}.btn.primary{background:var(--green);color:#001108;border-color:var(--green)}.btn:disabled{opacity:.4;cursor:default}
-@media(max-width:720px){.grid{grid-template-columns:1fr 1fr}.controls{grid-template-columns:1fr}}
+.controls{display:grid;grid-template-columns:1fr auto;gap:10px;padding:15px}select,.btn{border:1px solid var(--line);background:#0a1218;color:var(--text);padding:13px 12px;font:700 12px "Courier New",monospace}.btn{cursor:pointer}.btn.primary{background:var(--green);color:#001108;border-color:var(--green)}.btn:disabled{opacity:.4;cursor:default}.post-panel{margin-top:18px;padding:16px;border-top:1px solid var(--line)}.post-panel h2{margin:0 0 8px;font-size:16px;letter-spacing:.08em}.post-intro,.post-note{color:var(--muted);font-size:11px;line-height:1.6}.post-status{margin:12px 0;padding:10px;border:1px solid var(--line);font-size:12px;line-height:1.5}.post-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.post-item{min-width:0;padding:10px;border:1px solid var(--line);background:#071015}.post-item strong{display:block;font-size:11px;margin-bottom:6px}.post-item span{display:block;color:var(--muted);font-size:10px;line-height:1.5;overflow-wrap:anywhere}.post-item.ok strong,.post-status.ok{color:var(--green)}.post-item.warn strong,.post-status.warn{color:var(--amber)}.post-item.bad strong,.post-status.bad{color:var(--red)}.post-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.post-note{margin:10px 0 0}
+@media(max-width:720px){.grid{grid-template-columns:1fr 1fr}.controls,.post-grid,.post-actions{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -35,6 +35,19 @@ h1{font-size:clamp(34px,8vw,70px);line-height:.9;font-weight:400;letter-spacing:
 <button class="btn" id="scan">VOLVER A COMPROBAR</button>
 <button class="btn primary" id="launch" disabled>INICIAR</button>
 </div>
+<section class="post-panel" aria-labelledby="postTitle">
+<h2 id="postTitle">DIAGNÓSTICO DESPUÉS DE GOLDHEN · FW 13.52</h2>
+<p class="post-intro">Revisa la ruta 13.52, el manifiesto, los archivos, la caché y las señales que haya emitido el motor durante esta sesión.</p>
+<div class="post-status warn" id="postStatus" role="status" aria-live="polite">Pendiente. Ejecutá esta revisión después de iniciar GoldHEN.</div>
+<div class="post-grid" id="postResults" aria-live="polite">
+<div class="post-item warn"><strong>ESPERANDO REVISIÓN</strong><span>Presioná «VERIFICAR DESPUÉS DE GOLDHEN».</span></div>
+</div>
+<div class="post-actions">
+<button class="btn primary" id="postVerify">VERIFICAR DESPUÉS DE GOLDHEN</button>
+<button class="btn" id="postRepair">REPARAR CACHÉ WEB</button>
+</div>
+<p class="post-note">La reparación borra únicamente la caché web de H4SENSI y vuelve a descargar/comprobar los archivos; requiere conexión. No reinstala GoldHEN ni modifica el firmware, el ventilador o la temperatura de la PS4.</p>
+</section>
 </section>
 </main>
 <script>
@@ -106,7 +119,7 @@ if("serviceWorker" in navigator){
 }
 
 if("serviceWorker" in navigator){
-  navigator.serviceWorker.register("./sw.js?v=15",{scope:"./"})
+  navigator.serviceWorker.register("./sw.js?v=16",{scope:"./"})
     .then(function(reg){
       if(reg.waiting){reg.waiting.postMessage({type:"SKIP_WAITING"});}
     })
@@ -191,7 +204,7 @@ function detectFirmware(){
   };
 }
 var VERIFY_KEY="h4sensi_verified_v2";
-var HOST_BUILD="2026.11.04.1";
+var HOST_BUILD="2026.12.07.1";
 var ASSET_MANIFEST_SHA1="dbfe89a8869492e2e0e4ccbaaa37efaee4c67700";
 var ASSET_MANIFEST_SIZE=3737;
 var assetManifest=null;
@@ -554,6 +567,239 @@ function scan(){
     });
   });
 }
+
+
+function renderPostChecks(checks){
+  var target=document.getElementById("postResults");
+  var status=document.getElementById("postStatus");
+  if(!target||!status)return;
+  target.textContent="";
+  var failures=0,warnings=0;
+  checks.forEach(function(item){
+    if(item.state==="bad")failures++;
+    if(item.state==="warn")warnings++;
+    var card=document.createElement("div");
+    card.className="post-item "+item.state;
+    var title=document.createElement("strong");
+    var detail=document.createElement("span");
+    title.textContent=(item.state==="ok"?"OK · ":item.state==="bad"?"ERROR · ":"REVISAR · ")+item.label;
+    detail.textContent=item.detail;
+    card.appendChild(title);
+    card.appendChild(detail);
+    target.appendChild(card);
+  });
+  if(failures){
+    status.className="post-status bad";
+    status.textContent="Se detectaron "+failures+" problema(s). La reparación disponible actúa solo sobre la caché web; los errores de archivos remotos requieren corregir el repositorio.";
+  }else if(warnings){
+    status.className="post-status warn";
+    status.textContent="Revisión terminada con "+warnings+" dato(s) no verificable(s). No se marcará GoldHEN ni el estado térmico como correctos sin una señal real.";
+  }else{
+    status.className="post-status ok";
+    status.textContent="Todas las comprobaciones disponibles terminaron correctamente.";
+  }
+}
+
+function runPostGoldhenCheck(){
+  if(scanning){
+    terminalWrite("Esperá a que termine la comprobación inicial antes del diagnóstico posterior.","POST-CHECK");
+    return;
+  }
+  var verifyButton=document.getElementById("postVerify");
+  var repairButton=document.getElementById("postRepair");
+  var status=document.getElementById("postStatus");
+  if(!verifyButton||!repairButton||!status)return;
+  verifyButton.disabled=true;
+  repairButton.disabled=true;
+  var scanButton=document.getElementById("scan");
+  if(scanButton)scanButton.disabled=true;
+  status.className="post-status warn";
+  status.textContent="Comprobando firmware, ruta 13.52, archivos, caché y señales de ejecución...";
+  terminalWrite("Inicio de diagnóstico posterior a GoldHEN para firmware 13.52.","POST-CHECK");
+
+  var checks=[];
+  function add(label,state,detail){checks.push({label:label,state:state,detail:detail});}
+  var detection=detectFirmware();
+  var exact1352=detection.fw==="13.52"&&detection.confidence==="EXACT";
+  add(
+    "Firmware detectado",
+    exact1352?"ok":"bad",
+    exact1352?"El navegador de PS4 informa firmware 13.52 exacto.":"Se requiere una detección exacta de 13.52; resultado: "+(detection.fw||"desconocido")+" ("+detection.confidence+")."
+  );
+
+  var targetRoute=route("13.52");
+  var routeReady=ROUTE_READY["13.52"]===1&&!!targetRoute&&targetRoute[0]==="SLOPKIT";
+  add(
+    "Ruta interna 13.52",
+    routeReady?"ok":"bad",
+    routeReady?"La ruta SLOPKIT está habilitada en el launcher.":"La ruta 13.52 no está habilitada o no resuelve al motor esperado."
+  );
+
+  var token=++scanToken;
+  assetManifest=null;
+  var assetPromise;
+  if(exact1352&&routeReady){
+    assetPromise=loadAssetManifest(token).then(function(manifest){
+      if(token!==scanToken){
+        add("Integridad de archivos","warn","La revisión fue reemplazada por otra operación; volvé a ejecutarla.");
+        return;
+      }
+      if(!manifest){
+        add("Integridad de archivos","bad","El manifiesto no coincide con su tamaño/hash fijado o no se pudo leer.");
+        return;
+      }
+      assetManifest=manifest;
+      return Promise.all(targetRoute[2].map(function(path){return head(path,token).then(function(ok){return {path:path,ok:ok};});})).then(function(results){
+        if(token!==scanToken){
+          add("Integridad de archivos","warn","La revisión fue interrumpida antes de terminar.");
+          return;
+        }
+        var failed=results.filter(function(result){return !result.ok;}).map(function(result){return result.path;});
+        if(failed.length){
+          add("Integridad de archivos","bad",failed.length+" archivo(s) no superaron la verificación: "+failed.join(", "));
+        }else{
+          add("Integridad de archivos","ok",results.length+" archivos de la ruta 13.52 coinciden con tamaño y Git blob SHA-1 cuando WebCrypto está disponible.");
+        }
+      });
+    }).catch(function(){
+      add("Integridad de archivos","bad","Ocurrió un error al descargar o comprobar el manifiesto/los archivos.");
+    });
+  }else{
+    add("Integridad de archivos","warn","Se omite la descarga hasta confirmar firmware 13.52 y su ruta.");
+    assetPromise=Promise.resolve();
+  }
+
+  assetPromise.then(function(){
+    var swPromise;
+    if(!("serviceWorker" in navigator)){
+      swPromise=Promise.resolve({state:"warn",detail:"Este navegador no ofrece la API de Service Worker."});
+    }else{
+      swPromise=navigator.serviceWorker.getRegistration("./").then(function(reg){
+        if(!reg||!reg.active){
+          return {state:"warn",detail:"No hay un Service Worker activo para el host; abrí el launcher con conexión y volvé a revisar."};
+        }
+        if(!navigator.serviceWorker.controller){
+          return {state:"warn",detail:"El Service Worker está activo, pero esta página aún no está bajo su control. Recargá el host después de la reparación."};
+        }
+        return {state:"ok",detail:"Service Worker activo y controlando esta página."};
+      }).catch(function(){
+        return {state:"warn",detail:"No se pudo consultar el registro del Service Worker."};
+      });
+    }
+
+    var cachePromise;
+    if(!window.caches||typeof caches.keys!=="function"){
+      cachePromise=Promise.resolve({state:"warn",detail:"La API de caché no está disponible en este navegador."});
+    }else{
+      cachePromise=caches.keys().then(function(keys){
+        return keys.indexOf("h4sensi-offline-v16")!==-1
+          ?{state:"ok",detail:"La caché versionada h4sensi-offline-v16 existe."}
+          :{state:"warn",detail:"No se encontró la caché v16; la reparación web puede reconstruirla al descargar los archivos."};
+      }).catch(function(){
+        return {state:"warn",detail:"No se pudo leer el listado de cachés."};
+      });
+    }
+
+    return Promise.all([swPromise,cachePromise]).then(function(results){
+      add("Service Worker",results[0].state,results[0].detail);
+      add("Caché offline",results[1].state,results[1].detail);
+
+      if(lastEngineVerdict&&lastProofSummary){
+        var engineOk=lastEngineVerdict.jailbroken&&lastEngineVerdict.kpatched&&lastEngineVerdict.payloadRunning&&lastProofSummary.fail===0;
+        add(
+          "Señales de ejecución GoldHEN",
+          engineOk?"ok":"bad",
+          engineOk
+            ?"El motor informó jailbreak, kpatch y payload activo; el resumen final no registró fallos."
+            :"El motor registró una ejecución incompleta o con fallos. Revisá el registro antes de volver a intentar."
+        );
+      }else if(lastEngineVerdict){
+        var partialOk=lastEngineVerdict.jailbroken&&lastEngineVerdict.kpatched&&lastEngineVerdict.payloadRunning;
+        add(
+          "Señales de ejecución GoldHEN",
+          partialOk?"warn":"bad",
+          partialOk
+            ?"El motor emitió señales positivas, pero no llegó el resumen final de pruebas."
+            :"El motor informó que uno o más estados de ejecución no están confirmados."
+        );
+      }else{
+        add(
+          "Señales de ejecución GoldHEN",
+          "warn",
+          "Esta sesión no conserva un veredicto del motor. Esto no demuestra que GoldHEN esté apagado: el launcher no puede consultar directamente su estado actual en la consola."
+        );
+      }
+
+      add(
+        "Ventilador y temperatura",
+        "warn",
+        "No se pueden leer RPM ni temperatura desde este launcher. No se cambia el umbral ni se desactiva ninguna protección térmica."
+      );
+
+      renderPostChecks(checks);
+      terminalWrite("Diagnóstico posterior finalizado: "+checks.filter(function(item){return item.state==="ok";}).length+" correcto(s), "+checks.filter(function(item){return item.state==="bad";}).length+" error(es), "+checks.filter(function(item){return item.state==="warn";}).length+" no verificable(s).","POST-CHECK");
+    });
+  }).catch(function(){
+    add("Diagnóstico general","bad","No se pudo completar la revisión.");
+    renderPostChecks(checks);
+    terminalWrite("El diagnóstico terminó con un error inesperado.","POST-CHECK");
+  }).then(function(){
+    verifyButton.disabled=false;
+    repairButton.disabled=false;
+    if(scanButton)scanButton.disabled=false;
+  });
+}
+
+function repairHostCache(){
+  var repairButton=document.getElementById("postRepair");
+  var status=document.getElementById("postStatus");
+  if(!repairButton||!status)return;
+  if(scanning){
+    status.className="post-status warn";
+    status.textContent="Esperá a que termine la comprobación inicial.";
+    return;
+  }
+  if(!window.caches||typeof caches.keys!=="function"){
+    status.className="post-status bad";
+    status.textContent="Este navegador no permite administrar la caché del host.";
+    return;
+  }
+  repairButton.disabled=true;
+  document.getElementById("postVerify").disabled=true;
+  var scanButton=document.getElementById("scan");
+  if(scanButton)scanButton.disabled=true;
+  status.className="post-status warn";
+  status.textContent="Limpiando solo la caché web de H4SENSI. Se necesita conexión para volver a descargar los archivos.";
+  terminalWrite("Reparación solicitada: se limpiará únicamente la caché h4sensi-offline-* de este host.","REPAIR");
+  clearVerified();
+
+  caches.keys().then(function(keys){
+    var owned=keys.filter(function(key){return key.indexOf("h4sensi-offline-")===0;});
+    return Promise.all(owned.map(function(key){return caches.delete(key);}));
+  }).then(function(){
+    if(!("serviceWorker" in navigator))return null;
+    return navigator.serviceWorker.getRegistration("./").then(function(reg){
+      return reg&&reg.update?reg.update().catch(function(){}):null;
+    });
+  }).then(function(){
+    terminalWrite("Caché anterior eliminada. Volviendo a descargar y comprobar los archivos 13.52.","REPAIR");
+    return new Promise(function(resolve){setTimeout(resolve,350);});
+  }).then(function(){
+    repairButton.disabled=false;
+    if(scanButton)scanButton.disabled=false;
+    runPostGoldhenCheck();
+  }).catch(function(){
+    repairButton.disabled=false;
+    document.getElementById("postVerify").disabled=false;
+    if(scanButton)scanButton.disabled=false;
+    status.className="post-status bad";
+    status.textContent="No se pudo reconstruir la caché. Comprobá la conexión y ejecutá la revisión otra vez.";
+    terminalWrite("Falló la reparación de caché web.","REPAIR");
+  });
+}
+
+document.getElementById("postVerify").onclick=runPostGoldhenCheck;
+document.getElementById("postRepair").onclick=repairHostCache;
 
 launch.onclick=function(){
   var h=window.h4,now=detectFirmware();

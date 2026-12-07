@@ -49,6 +49,12 @@ El ISO de Poy Gaming recibido para revisión es una modificación de terceros. S
 
 Usá los hosts externos bajo tu responsabilidad. Guardá tu trabajo antes de probar y tené presente que un fallo en una cadena de kernel puede bloquear la consola.
 
+## Diagnóstico después de GoldHEN en firmware 13.52
+
+El launcher incluye el apartado **DIAGNÓSTICO DESPUÉS DE GOLDHEN · FW 13.52**. Ejecutalo después de iniciar el payload para revisar la detección exacta del firmware, la ruta SLOPKIT, el manifiesto y los archivos de esa ruta, el Service Worker y la caché offline. También muestra el veredicto y el resumen de pruebas que el motor haya emitido durante la sesión.
+
+El navegador no permite a este apartado consultar directamente si GoldHEN sigue activo después de cerrar/recargar la página, ni leer RPM o temperatura del ventilador. Cuando no hay registros del motor, el estado aparece como **no verificable**, no como correcto o incorrecto. La acción **REPARAR CACHÉ WEB** elimina solamente las cachés `h4sensi-offline-*` de este host y vuelve a comprobar los archivos; requiere conexión y no reinstala GoldHEN, no modifica el firmware ni cambia ajustes térmicos. Los archivos ausentes o con hash incorrecto deben corregirse en el repositorio; el launcher no inventa ni reemplaza payloads.
+
 ## Caché sin conexión
 
 Para preparar la caché, abrí `cache.html` con conexión y esperá a que finalice la lista de archivos. Si la página informa archivos pendientes, no des por preparada la copia offline: repetí el proceso con conexión y revisá que el launcher termine la comprobación antes de usarlo sin red.
