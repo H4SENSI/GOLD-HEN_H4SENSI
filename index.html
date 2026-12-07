@@ -778,8 +778,8 @@ function repairHostCache(){
     return Promise.all(owned.map(function(key){return caches.delete(key);}));
   }).then(function(){
     if(!("serviceWorker" in navigator))return null;
-    return navigator.serviceWorker.register("./sw.js?v=16",{scope:"./"}).then(function(reg){
-      return reg.update().catch(function(){});
+    return navigator.serviceWorker.getRegistration("./").then(function(reg){
+      return reg&&reg.update?reg.update().catch(function(){}):null;
     });
   }).then(function(){
     terminalWrite("Caché anterior eliminada. Volviendo a descargar y comprobar los archivos 13.52.","REPAIR");
