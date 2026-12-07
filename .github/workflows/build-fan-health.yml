@@ -1,0 +1,59 @@
+name: Build fan-health diagnostic
+
+on:
+  push:
+    paths:
+      - "diagnostics/fan-health/**"
+      - ".github/workflows/build-fan-health.yml"
+  pull_request:
+    paths:
+      - "diagnostics/fan-health/**"
+      - ".github/workflows/build-fan-health.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PS4 payload SDK build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-18 lld-18 unzip curl
+          echo "/usr/lib/llvm-18/bin" >> "$GITHUB_PATH"
+
+      - name: Download the public PS4 payload SDK release
+        run: |
+          curl -fL --retry 3             https://github.com/ps4-payload-dev/sdk/releases/latest/download/ps4-payload-sdk.zip             -o /tmp/ps4-payload-sdk.zip
+          sudo unzip -q /tmp/ps4-payload-sdk.zip -d /opt
+          test -f /opt/ps4-payload-sdk/toolchain/orbis.mk
+
+      - name: Build read-only fan and thermal probe
+        env:
+          PS4_PAYLOAD_SDK: /opt/ps4-payload-sdk
+        run: |
+          make -C diagnostics/fan-health clean all
+          test -s diagnostics/fan-health/h4sensi_fan_health.elf
+          file diagnostics/fan-health/h4sensi_fan_health.elf
+          llvm-readelf-18 -h diagnostics/fan-health/h4sensi_fan_health.elf
+          python - <<'PY'
+          from pathlib import Path
+          data = Path("diagnostics/fan-health/h4sensi_fan_health.elf").read_bytes()
+          assert data[:4] == b"\\x7fELF", "ELF magic is missing"
+          assert data[4] == 2, "Expected a 64-bit ELF"
+          assert data[5] == 1, "Expected little-endian ELF"
+          assert data[18:20] == b"\\x3e\\x00", "Expected x86-64 machine type"
+          print("OK: built a 64-bit little-endian x86-64 ELF payload.")
+          PY
+
+      - name: Publish payload as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: h4sensi-fan-health
+          path: diagnostics/fan-health/h4sensi_fan_health.elf
+          if-no-files-found: error
+          retention-days: 30
