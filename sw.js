@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_VERSION = "15";
+const CACHE_VERSION = "16";
 const CACHE_NAME = "h4sensi-offline-v" + CACHE_VERSION;
 const SHELL = [
   "./",
