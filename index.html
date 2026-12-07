@@ -13,7 +13,7 @@ h1{font-size:clamp(34px,8vw,70px);line-height:.9;font-weight:400;letter-spacing:
 .panel{margin-top:22px;border:1px solid var(--line);background:#060c10}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line)}.cell{padding:14px;background:#071015}.label{display:block;color:var(--dim);font-size:10px;letter-spacing:.13em;margin-bottom:6px}.v{font-size:13px;font-weight:700}.ok{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}
 .term{min-height:165px;padding:15px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:#8ca198;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow:auto}
 .fw-notice{margin:14px 15px 0;padding:13px 14px;border:1px solid var(--red);background:#18090c;color:#ffb8c0;font:12px/1.6 "Courier New",monospace}.fw-notice strong{display:block;color:#ff6675;margin-bottom:5px;letter-spacing:.08em}
-.controls{display:grid;grid-template-columns:1fr auto;gap:10px;padding:15px}select,.btn{border:1px solid var(--line);background:#0a1218;color:var(--text);padding:13px 12px;font:700 12px "Courier New",monospace}.btn{cursor:pointer}.btn.primary{background:var(--green);color:#001108;border-color:var(--green)}.btn:disabled{opacity:.4;cursor:default}.post-panel{margin-top:18px;padding:16px;border-top:1px solid var(--line)}.post-panel h2{margin:0 0 8px;font-size:16px;letter-spacing:.08em}.post-intro,.post-note{color:var(--muted);font-size:11px;line-height:1.6}.post-status{margin:12px 0;padding:10px;border:1px solid var(--line);font-size:12px;line-height:1.5}.post-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.post-item{min-width:0;padding:10px;border:1px solid var(--line);background:#071015}.post-item strong{display:block;font-size:11px;margin-bottom:6px}.post-item span{display:block;color:var(--muted);font-size:10px;line-height:1.5;overflow-wrap:anywhere}.post-item.ok strong,.post-status.ok{color:var(--green)}.post-item.warn strong,.post-status.warn{color:var(--amber)}.post-item.bad strong,.post-status.bad{color:var(--red)}.post-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.post-note{margin:10px 0 0}
+.controls{display:grid;grid-template-columns:1fr auto;gap:10px;padding:15px}select,.btn{border:1px solid var(--line);background:#0a1218;color:var(--text);padding:13px 12px;font:700 12px "Courier New",monospace}.btn{cursor:pointer}.btn.primary{background:var(--green);color:#001108;border-color:var(--green)}.btn:disabled{opacity:.4;cursor:default}.post-panel{margin-top:18px;padding:16px;border-top:1px solid var(--line)}.post-panel h2{margin:0 0 8px;font-size:16px;letter-spacing:.08em}.post-intro,.post-note{color:var(--muted);font-size:11px;line-height:1.6}.post-status{margin:12px 0;padding:10px;border:1px solid var(--line);font-size:12px;line-height:1.5}.post-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.post-item{min-width:0;padding:10px;border:1px solid var(--line);background:#071015}.post-item strong{display:block;font-size:11px;margin-bottom:6px}.post-item span{display:block;color:var(--muted);font-size:10px;line-height:1.5;overflow-wrap:anywhere}.post-item.ok strong,.post-status.ok{color:var(--green)}.post-item.warn strong,.post-status.warn{color:var(--amber)}.post-item.bad strong,.post-status.bad{color:var(--red)}.post-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.post-note{margin:10px 0 0}.fan-panel{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}.fan-panel h3{font-size:14px;letter-spacing:.08em;margin:0 0 8px}.fan-intro,.fan-safety{font-size:11px;line-height:1.6;color:var(--muted)}.fan-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.fan-fields label{display:block;font-size:10px;color:var(--muted);line-height:1.5}.fan-fields select,.fan-fields input{display:block;width:100%;margin-top:5px;border:1px solid var(--line);background:#0a1218;color:var(--text);padding:11px 9px;font:12px "Courier New",monospace}.fan-result{margin-top:12px;padding:12px;border:1px solid var(--line);font-size:11px;line-height:1.6;white-space:pre-wrap}.fan-result.ok{color:var(--green)}.fan-result.warn{color:var(--amber)}.fan-result.bad{color:var(--red)}
 @media(max-width:720px){.grid{grid-template-columns:1fr 1fr}.controls,.post-grid,.post-actions{grid-template-columns:1fr}}
 </style>
 </head>
@@ -47,6 +47,34 @@ h1{font-size:clamp(34px,8vw,70px);line-height:.9;font-weight:400;letter-spacing:
 <button class="btn" id="postRepair">REPARAR CACHÉ WEB</button>
 </div>
 <p class="post-note">La reparación borra únicamente la caché web de H4SENSI y vuelve a descargar/comprobar los archivos; requiere conexión. No reinstala GoldHEN ni modifica el firmware, el ventilador o la temperatura de la PS4.</p>
+<div class="fan-panel" aria-labelledby="fanTitle">
+<h3 id="fanTitle">DIAGNÓSTICO DEL VENTILADOR</h3>
+<p class="fan-intro">Indicá cuándo aparece el ruido y qué perfiles automáticos tenés configurados. Esto genera una orientación inicial; el navegador no puede leer RPM ni temperatura reales de la consola.</p>
+<div class="fan-fields">
+<label for="fanWhen">¿Cuándo hace más ruido?
+<select id="fanWhen">
+<option value="unknown">No estoy seguro</option>
+<option value="afterhen">Apenas activo GoldHEN, incluso sin abrir juegos</option>
+<option value="games">Principalmente al jugar</option>
+<option value="beforehen">También sin GoldHEN o en el menú</option>
+<option value="mechanical">Hace vibración, golpeteo o ruido de roce</option>
+</select></label>
+<label for="fanAuto">Perfiles de ventilador en Auto Payload
+<select id="fanAuto">
+<option value="unknown">No lo sé / no lo revisé</option>
+<option value="none">Ninguno</option>
+<option value="one">Uno</option>
+<option value="multiple">Dos o más</option>
+</select></label>
+<label for="fanModel">Modelo de PS4 (código CUH)
+<input id="fanModel" type="text" maxlength="20" placeholder="Ej.: CUH-2215B" autocomplete="off"></label>
+<label for="fanHappened">¿Antes de usar GoldHEN sonaba así?
+<select id="fanHappened"><option value="unknown">No lo recuerdo</option><option value="no">No, antes era silenciosa</option><option value="yes">Sí, ya hacía ese ruido</option></select></label>
+</div>
+<button class="btn primary" id="fanAnalyze" type="button">ANALIZAR RUIDO DEL VENTILADOR</button>
+<div class="fan-result warn" id="fanResult" role="status" aria-live="polite">Esperando los datos. No se modificará ningún ajuste de refrigeración.</div>
+<p class="fan-safety">No bajes el umbral para silenciarla ni subas la temperatura objetivo a ciegas. Un umbral demasiado alto puede causar sobrecalentamiento; uno demasiado bajo puede mantener el ventilador acelerado y desgastarlo. Los payloads de control no son universales.</p>
+</div>
 </section>
 </section>
 </main>
@@ -568,6 +596,55 @@ function scan(){
   });
 }
 
+
+
+function analyzeFanNoise(){
+  var when=document.getElementById("fanWhen").value;
+  var auto=document.getElementById("fanAuto").value;
+  var model=(document.getElementById("fanModel").value||"").trim().toUpperCase();
+  var history=document.getElementById("fanHappened").value;
+  var result=document.getElementById("fanResult");
+  var lines=[];
+  var level="warn";
+  var validModel=/^CUH-[A-Z0-9-]{3,12}$/.test(model);
+  lines.push("MODELO: "+(validModel?model:"No confirmado; copiá el código CUH de la etiqueta de la consola."));
+  if(auto==="multiple"){
+    lines.push("PRIORIDAD ALTA: indicás dos o más perfiles de ventilador automáticos. Revisá la lista Auto Payload de GoldHEN: puede haber perfiles duplicados que se ejecuten uno detrás de otro. No borres archivos; identificá los nombres y dejá un solo perfil conocido después de confirmar qué hace cada uno.");
+    level="bad";
+  }else if(auto==="unknown"){
+    lines.push("REVISAR: entrá a la configuración Auto Payload de GoldHEN y buscá entradas relacionadas con Fan Control, Fan Threshold, PS4 Temperature o perfiles por grados. No podemos leer esa lista desde el navegador.");
+  }else if(auto==="one"){
+    lines.push("Se informa un solo perfil automático. Anotá su nombre/umbral antes de cambiarlo y confirmá que no exista otro lanzador o perfil externo.");
+  }else{
+    lines.push("No se declara ningún perfil automático de ventilador. El ruido puede tener otra causa; no se instalará uno sin confirmar compatibilidad.");
+  }
+  if(when==="afterhen"){
+    lines.push("PATRÓN: si el ruido empieza apenas activás GoldHEN y sin abrir juegos, compará el menú después de un reinicio completo sin GoldHEN con el menú tras activarlo. Si solo cambia al activarlo, revisá primero Auto Payload y perfiles duplicados.");
+  }else if(when==="games"){
+    lines.push("PATRÓN: el ruido al jugar puede ser respuesta a la carga y al calor. Comprobá que las rejillas estén despejadas y la consola tenga espacio alrededor. Si el ventilador se dispara con juegos livianos o la carcasa se calienta demasiado, requiere revisar refrigeración interna.");
+  }else if(when==="beforehen"){
+    lines.push("PATRÓN: si también suena sin GoldHEN, no atribuyas el problema al jailbreak. Puede haber polvo, flujo de aire obstruido, pasta térmica degradada o un ventilador desgastado; conviene inspección/limpieza interna.");
+    level="bad";
+  }else if(when==="mechanical"){
+    lines.push("PATRÓN: vibración, golpeteo o roce apunta a posible suciedad tocando las aspas o desgaste mecánico. No lo corrijas con un umbral de software; apagá la consola y hacé revisar el ventilador.");
+    level="bad";
+  }else{
+    lines.push("PRUEBA A/B: apagá completamente la PS4. Encendela sin activar GoldHEN y escuchá el menú unos minutos. Después reiniciá, activá GoldHEN y esperá en el mismo menú sin abrir juegos. Compará cuándo sube el ruido.");
+  }
+  if(history==="no"){
+    lines.push("Como antes era silenciosa, conviene buscar qué cambió: perfiles Auto Payload, polvo/obstrucción o temperatura ambiente. La coincidencia temporal con GoldHEN no demuestra por sí sola que el payload sea la causa.");
+  }else if(history==="yes"){
+    lines.push("Como ya sonaba antes, priorizá revisar ventilación y estado físico antes de modificar perfiles de software.");
+  }
+  if(!validModel){
+    lines.push("FALTA EL CÓDIGO CUH: sin ese dato no se puede evaluar responsablemente un payload de control específico.");
+  }
+  lines.push("SEGURIDAD: este apartado no mide temperatura/RPM ni cambia el ventilador. No instalamos el payload Fan Control disponible como solución automática: su autor declara pruebas solo en PS4 Pro CUH-7106B con firmware 12.52, no 13.52.");
+  result.className="fan-result "+level;
+  result.textContent=lines.join("\n\n");
+  terminalWrite("Diagnóstico guiado de ventilador generado para "+(validModel?model:"modelo no identificado")+". No se aplicaron cambios térmicos.","FAN");
+}
+document.getElementById("fanAnalyze").onclick=analyzeFanNoise;
 
 function renderPostChecks(checks){
   var target=document.getElementById("postResults");
