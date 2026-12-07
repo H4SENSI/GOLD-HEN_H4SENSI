@@ -74,6 +74,7 @@ h1{font-size:clamp(34px,8vw,70px);line-height:.9;font-weight:400;letter-spacing:
 <button class="btn primary" id="fanAnalyze" type="button">ANALIZAR RUIDO DEL VENTILADOR</button>
 <div class="fan-result warn" id="fanResult" role="status" aria-live="polite">Esperando los datos. No se modificará ningún ajuste de refrigeración.</div>
 <p class="fan-safety">No bajes el umbral para silenciarla ni subas la temperatura objetivo a ciegas. Un umbral demasiado alto puede causar sobrecalentamiento; uno demasiado bajo puede mantener el ventilador acelerado y desgastarlo. Los payloads de control no son universales.</p>
+<p class="fan-safety"><strong>DIAGNÓSTICO TÉRMICO DE SOLO LECTURA:</strong> después de activar GoldHEN, descargá el artefacto <code>h4sensi-fan-health</code> y ejecutá <code>h4sensi_fan_health.elf</code> como payload separado. Comprueba si responde el sensor CPU/APU y si el dispositivo <code>/dev/icc_fan</code> se puede abrir; no cambia ningún ajuste. <a href="https://github.com/H4SENSI/GOLD-HEN_H4SENSI/actions/workflows/build-fan-health.yml">ABRIR DESCARGA DEL DIAGNÓSTICO</a></p>
 </div>
 </section>
 </section>
