@@ -53,6 +53,12 @@ if "CUH-7106B" not in index or "firmware 12.52" not in index:
     errors.append("fan payload compatibility warning must remain visible")
 if "## Diagnóstico del ventilador" not in readme:
     errors.append("README.md must document the fan-noise diagnostic limits and safety notes")
+if "DIAGNÓSTICO TÉRMICO DE SOLO LECTURA" not in index:
+    errors.append("index.html must explain how to run the post-GoldHEN thermal sensor probe")
+if "actions/workflows/build-fan-health.yml" not in index:
+    errors.append("index.html must link to the read-only fan/thermal probe artifact workflow")
+if "## Prueba real del sensor y del dispositivo del ventilador" not in readme:
+    errors.append("README.md must document the on-console read-only thermal probe")
 
 if errors:
     print("\n".join("ERROR: " + item for item in errors))
