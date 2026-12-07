@@ -43,10 +43,10 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           data = Path("diagnostics/fan-health/h4sensi_fan_health.elf").read_bytes()
-          assert data[:4] == b"\\x7fELF", "ELF magic is missing"
+          assert data[:4] == bytes.fromhex("7f454c46"), "ELF magic is missing"
           assert data[4] == 2, "Expected a 64-bit ELF"
           assert data[5] == 1, "Expected little-endian ELF"
-          assert data[18:20] == b"\\x3e\\x00", "Expected x86-64 machine type"
+          assert data[18:20] == bytes.fromhex("3e00"), "Expected x86-64 machine type"
           print("OK: built a 64-bit little-endian x86-64 ELF payload.")
           PY
 
