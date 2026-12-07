@@ -55,6 +55,16 @@ El launcher incluye el apartado **DIAGNÓSTICO DESPUÉS DE GOLDHEN · FW 13.52**
 
 El navegador no permite a este apartado consultar directamente si GoldHEN sigue activo después de cerrar/recargar la página, ni leer RPM o temperatura del ventilador. Cuando no hay registros del motor, el estado aparece como **no verificable**, no como correcto o incorrecto. La acción **REPARAR CACHÉ WEB** elimina solamente las cachés `h4sensi-offline-*` de este host y vuelve a comprobar los archivos; requiere conexión y no reinstala GoldHEN, no modifica el firmware ni cambia ajustes térmicos. Los archivos ausentes o con hash incorrecto deben corregirse en el repositorio; el launcher no inventa ni reemplaza payloads.
 
+## Diagnóstico del ventilador
+
+El panel **DIAGNÓSTICO DEL VENTILADOR** recoge el patrón de ruido (inmediatamente después de GoldHEN, solo con juegos, incluso sin GoldHEN o ruido mecánico), el código CUH y si hay uno o varios perfiles en Auto Payload. Genera una guía de comprobación, no una medición automática: una página web no puede leer de forma fiable las RPM ni la temperatura internas ni enumerar la configuración privada de GoldHEN.
+
+Cuando el ruido empieza justo después de activar GoldHEN, revisá primero que no se ejecuten perfiles de ventilador duplicados. Existe un reporte de la comunidad GoldHEN sobre dos perfiles de Fan Speed configurados simultáneamente en Auto Payload; es una pista para revisar, no prueba de que todas las consolas tengan ese problema. Fuente: https://github.com/GoldHEN/GoldHEN/issues/372
+
+**No se integra ni se ejecuta automáticamente un payload de control del ventilador.** El proyecto `grimstatic/payload-fan-control-ps4` declara haber sido probado únicamente en PS4 Pro CUH-7106B con firmware 12.52; eso no certifica compatibilidad con firmware 13.52 ni con otros modelos. Fuente: https://github.com/grimstatic/payload-fan-control-ps4
+
+Los cambios de umbral pueden hacer que el ventilador permanezca más tiempo acelerado o permitir temperaturas excesivas. No uses un valor alto para ocultar el ruido: revisá primero el patrón, los perfiles duplicados, las rejillas y el estado físico del sistema de refrigeración. Referencia: https://consolemods.org/wiki/PS4:Fan_Threshold
+
 ## Caché sin conexión
 
 Para preparar la caché, abrí `cache.html` con conexión y esperá a que finalice la lista de archivos. Si la página informa archivos pendientes, no des por preparada la copia offline: repetí el proceso con conexión y revisá que el launcher termine la comprobación antes de usarlo sin red.
