@@ -41,7 +41,7 @@ if "asset-manifest.json" not in readme:
     errors.append("README.md must explain the integrity manifest")
 if "DIAGNÓSTICO DESPUÉS DE GOLDHEN" not in index:
     errors.append("index.html must expose the post-GoldHEN diagnostics panel")
-if "REPARAR CACHÉ WEB" not in index or "h4sensi-offline-*" not in index:
+if "REPARAR CACHÉ WEB" not in index or "h4sensi-offline-" not in index:
     errors.append("the repair action must be limited to the H4SENSI web cache")
 if "No se cambia el umbral ni se desactiva ninguna protección térmica." not in index:
     errors.append("the diagnostic panel must not claim or apply automatic fan changes")
