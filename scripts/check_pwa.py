@@ -47,6 +47,12 @@ if "No se cambia el umbral ni se desactiva ninguna protección térmica." not in
     errors.append("the diagnostic panel must not claim or apply automatic fan changes")
 if "## Diagnóstico después de GoldHEN en firmware 13.52" not in readme:
     errors.append("README.md must document post-GoldHEN diagnostics and repair limits")
+if "DIAGNÓSTICO DEL VENTILADOR" not in index or "ANALIZAR RUIDO DEL VENTILADOR" not in index:
+    errors.append("index.html must expose the guided fan-noise diagnostic panel")
+if "CUH-7106B" not in index or "firmware 12.52" not in index:
+    errors.append("fan payload compatibility warning must remain visible")
+if "## Diagnóstico del ventilador" not in readme:
+    errors.append("README.md must document the fan-noise diagnostic limits and safety notes")
 
 if errors:
     print("\n".join("ERROR: " + item for item in errors))
